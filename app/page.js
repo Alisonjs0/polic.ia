@@ -580,7 +580,7 @@ function LoginForm({ onLogin }) {
                                     required
                                     value={login}
                                     onChange={(e) => setLogin(e.target.value)}
-                                    placeholder="Ex: ABV"
+                                    placeholder="Digite seu login"
                                     className="w-full bg-white/5 border border-white/10 rounded-2xl py-6 pl-14 pr-6 text-sm text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:bg-white/10 transition-all font-bold"
                                 />
                             </div>
@@ -595,7 +595,7 @@ function LoginForm({ onLogin }) {
                                     required
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    placeholder="••••••••"
+                                    placeholder="Digite sua senha"
                                     className="w-full bg-white/5 border border-white/10 rounded-2xl py-6 pl-14 pr-6 text-sm text-white focus:outline-none focus:ring-2 focus:ring-primary/20 focus:bg-white/10 transition-all font-bold"
                                 />
                             </div>
