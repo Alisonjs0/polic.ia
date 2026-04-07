@@ -62,8 +62,17 @@ function parseRowDateKey(value) {
 function parseRowDate(value) {
     if (!value || typeof value !== "string") return null;
     const raw = value.trim();
-    const match = raw.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
-    if (match) return new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1])).getTime();
+    // Support DD/MM/YYYY with optional time HH:MM:SS
+    const match = raw.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
+    if (match) {
+        const day = Number(match[1]);
+        const month = Number(match[2]) - 1;
+        const year = Number(match[3]);
+        const hour = Number(match[4] || 0);
+        const minute = Number(match[5] || 0);
+        const second = Number(match[6] || 0);
+        return new Date(year, month, day, hour, minute, second).getTime();
+    }
     const isoParsed = new Date(raw);
     return !Number.isNaN(isoParsed.getTime()) ? isoParsed.getTime() : null;
 }
@@ -142,7 +151,7 @@ export default function Home() {
             const res = await fetch(`/api/sheets?url=${encodeURIComponent(targetUrl)}`);
             const jsonData = await res.json();
             if (!jsonData.error) {
-                let parsedData = (Array.isArray(jsonData.data) ? jsonData.data : []).map(row => {
+                let parsedData = (Array.isArray(jsonData.data) ? jsonData.data : []).map((row, index) => {
                     const relatorio = row["Relatorio"] || "";
                     const matchTR = relatorio.match(/Nota de Tempo de Resposta:\s*([\d.]+)/i);
                     const matchCPC = relatorio.match(/Nota de Cadência de Primeiro Contato:\s*([\d.]+)/i);
@@ -152,6 +161,7 @@ export default function Home() {
                         "Data": row["Data da ultima atualização"],
                         "Nota de Tempo de Resposta": matchTR ? parseFloat(matchTR[1]) : null,
                         "Nota de Cadência de Primeiro Contato": matchCPC ? parseFloat(matchCPC[1]) : null,
+                        "originalIndex": index
                     };
                 });
                 setData(parsedData);
@@ -187,9 +197,13 @@ export default function Home() {
         // If Geral View, we will handle grouping after this basic search filter
         return matchesSearch;
     }).sort((a, b) => {
+        // Use the spreadsheet index as primary tie-breaker (bottom-to-top)
+        const indexDiff = (b.originalIndex || 0) - (a.originalIndex || 0);
+        if (indexDiff !== 0) return indexDiff;
+
+        // Fallback to date sort if indices are missing or equal
         const dateA = parseRowDate(a["Data"]);
         const dateB = parseRowDate(b["Data"]);
-        if (dateA === null && dateB === null) return 0;
         if (dateA === null) return 1;
         if (dateB === null) return -1;
         return dateB - dateA;

@@ -14,14 +14,19 @@ function formatDate(value) {
     const raw = String(value).trim();
     
     // Try to extract date from strings like "06/04/2026 11:30:00"
-    const dateMatch = raw.match(/^(\d{2})[-\/](\d{2})[-\/](\d{4})/);
-    if (dateMatch) return `${dateMatch[1]}/${dateMatch[2]}/${dateMatch[3]}`;
+    const dateMatch = raw.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
+    if (dateMatch) {
+        const d = dateMatch[1].padStart(2, '0');
+        const m = dateMatch[2].padStart(2, '0');
+        const y = dateMatch[3];
+        return `${d}/${m}/${y}`;
+    }
 
     const parsed = new Date(raw);
     if (!isNaN(parsed.getTime())) {
         return parsed.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
     }
-    return "—";
+    return raw;
 }
 
 export default function ServiceFeed({ data, onOpenModal }) {
