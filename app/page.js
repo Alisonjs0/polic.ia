@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import SatisfactionChart from "@/components/SatisfactionChart";
 import ServiceFeed from "@/components/ServiceFeed";
 import { RefreshCcw, Search, Filter, X, CalendarRange, Phone, TrendingUp, ChevronDown, ChevronUp, Users, Eraser, User, Zap, Star, Clock, Lock, LogOut } from "lucide-react";
+import { parseSmartDate, toLocalDateKey, formatToPTBR } from "@/lib/dateUtils";
 
 const USERS = [
     {
@@ -40,55 +41,19 @@ function getSdrKey(value) {
     return getSdrLabel(value).toLocaleLowerCase("pt-BR");
 }
 
-function buildDateKey(year, month, day) {
-    return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-}
-
-function toLocalDateKey(date) {
-    return buildDateKey(date.getFullYear(), date.getMonth() + 1, date.getDate());
-}
-
 function parseRowDateKey(value) {
-    if (!value || typeof value !== "string") return null;
-    const raw = value.trim();
-    const localMatch = raw.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
-    if (localMatch) return buildDateKey(Number(localMatch[3]), Number(localMatch[2]), Number(localMatch[1]));
-    const isoDatePrefixMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|[T\s].*)/);
-    if (isoDatePrefixMatch) return buildDateKey(Number(isoDatePrefixMatch[1]), Number(isoDatePrefixMatch[2]), Number(isoDatePrefixMatch[3]));
-    const parsed = new Date(raw);
-    return !Number.isNaN(parsed.getTime()) ? toLocalDateKey(parsed) : null;
+    const date = parseSmartDate(value);
+    return date ? toLocalDateKey(date) : null;
 }
 
 function parseRowDate(value) {
-    if (!value || typeof value !== "string") return null;
-    const raw = value.trim();
-    // Support DD/MM/YYYY with optional time HH:MM:SS
-    const match = raw.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?$/);
-    if (match) {
-        const day = Number(match[1]);
-        const month = Number(match[2]) - 1;
-        const year = Number(match[3]);
-        const hour = Number(match[4] || 0);
-        const minute = Number(match[5] || 0);
-        const second = Number(match[6] || 0);
-        return new Date(year, month, day, hour, minute, second).getTime();
-    }
-    const isoParsed = new Date(raw);
-    return !Number.isNaN(isoParsed.getTime()) ? isoParsed.getTime() : null;
+    const date = parseSmartDate(value);
+    return date ? date.getTime() : null;
 }
 
 function formatDateTime(value) {
-    if (!value) return "—";
-    const raw = String(value).trim();
-    const match = raw.match(/^\[DateTime:\s*(.+)\]$/);
-    const parsed = match && match[1] ? new Date(match[1]) : new Date(raw);
-    if (!Number.isNaN(parsed.getTime())) {
-        return parsed.toLocaleString("pt-BR", {
-            day: "2-digit", month: "2-digit", year: "numeric",
-            hour: "2-digit", minute: "2-digit"
-        });
-    }
-    return raw;
+    const date = parseSmartDate(value);
+    return date ? formatToPTBR(date, true) : "—";
 }
 
 function isMeetingScheduled(value) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronRight, Calendar, User, Clock, CheckCircle2 } from "lucide-react";
+import { parseSmartDate, formatToPTBR } from "@/lib/dateUtils";
 
 function normalizeDisplay(value) {
     return String(value || "")
@@ -10,23 +11,8 @@ function normalizeDisplay(value) {
 }
 
 function formatDate(value) {
-    if (!value) return "—";
-    const raw = String(value).trim();
-    
-    // Try to extract date from strings like "06/04/2026 11:30:00"
-    const dateMatch = raw.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
-    if (dateMatch) {
-        const d = dateMatch[1].padStart(2, '0');
-        const m = dateMatch[2].padStart(2, '0');
-        const y = dateMatch[3];
-        return `${d}/${m}/${y}`;
-    }
-
-    const parsed = new Date(raw);
-    if (!isNaN(parsed.getTime())) {
-        return parsed.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
-    }
-    return raw;
+    const date = parseSmartDate(value);
+    return date ? formatToPTBR(date) : "—";
 }
 
 export default function ServiceFeed({ data, onOpenModal }) {
