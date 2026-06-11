@@ -20,6 +20,13 @@ const USERS = [
         login: "admin",
         password: "admin",
         sheetUrl: "https://docs.google.com/spreadsheets/d/1BjPwrHBiGEs0xDYjDKfJen9ukTdyZx6lFjVmxc_DhfA/edit?gid=0#gid=0"
+    },
+    {
+        id: "ls7",
+        name: "LS7",
+        login: "LS7",
+        password: "12345",
+        sheetUrl: "https://docs.google.com/spreadsheets/d/1VOio5bRqezMOa3xPVUE2tlOFbLPN-wx4l1mretvZjkw/edit?gid=0#gid=0"
     }
 ];
 
